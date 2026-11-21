@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=XMonad
+Comment=XMonad built from ~/.xmonad
+# Resolves to ~/.local/bin/xmonad (the compiled config) via the login PATH.
+Exec=xmonad
+Terminal=false
+StartupNotify=false

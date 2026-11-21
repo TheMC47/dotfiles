@@ -1,0 +1,5 @@
+# Not for $HOME: system/ goes to /usr/local via system/install.sh.
+^/system$
+^/bootstrap\.sh$
+^/README.*
+^/\.claude$
