@@ -72,14 +72,6 @@ export EDITOR="emacsclient -c -a '' -F '((name . \"float-emacs\"))'"
 
 export BROWSER="/usr/bin/brave"
 
-## GHCUP
-[ -f "${GHCUP_INSTALL_BASE_PREFIX:=$HOME}/.ghcup/env" ] && source "${GHCUP_INSTALL_BASE_PREFIX:=$HOME}/.ghcup/env"
-export GHCUP_INSTALL_BASE_PREFIX=$HOME
-export PATH=$GHCUP_INSTALL_BASE_PREFIX/.ghcup/bin:$PATH
-
-## Cabal
-export PATH=$HOME/.cabal/bin:$PATH
-
 # BAT
 export BAT_THEME="Sublime Snazzy"
 alias cat="bat"
