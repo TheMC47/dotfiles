@@ -1,0 +1,21 @@
+# Migrated from HexChat (servlist.conf / hexchat.conf), 2026-11-22.
+# Passwords live in KWallet via the Secret Service API
+# (see ~/.local/share/dbus-1/services/org.freedesktop.secrets.service).
+
+[servers.liberachat]
+nickname = "mc47"
+alt_nicks = ["yecinem_", "yecinem__"]
+username = "yecinem"
+server = "irc.libera.chat"
+channels = ["#xmonad"]
+password_keyring = true
+nick_password_keyring = true
+
+[font]
+family = "FiraCode Nerd Font"
+size = 12
+weight = "light"
+
+[buffer.timestamp]
+format = "%H:%M:%S"
+brackets = { left = "[", right = "]" }

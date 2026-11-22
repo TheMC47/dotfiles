@@ -320,8 +320,8 @@ scratchpads =
         (customFloating $ W.RationalRect (1 / 6) 0 (2 / 3) (2 / 3))
     , NS
         "irc"
-        "hexchat"
-        (className =? "Hexchat")
+        "halloy"
+        (className =? "org.squidowl.halloy")
         (customFloating $ W.RationalRect (1 / 8) (3 / 4) (3 / 4) (1 / 4))
     , NS
         "signal"
