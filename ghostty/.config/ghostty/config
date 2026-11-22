@@ -5,3 +5,7 @@ theme = Catppuccin Mocha
 # xmonad draws the borders
 window-decoration = false
 confirm-close-surface = false
+
+# One process per window: each terminal inherits xmonad's environment
+# instead of the systemd user manager's (see xmonad.hs, myTerminal).
+gtk-single-instance = false

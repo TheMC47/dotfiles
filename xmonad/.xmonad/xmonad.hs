@@ -95,9 +95,8 @@ main =
             , handleEventHook =
                 trayerPaddingXmobarEventHook
                     <> windowedFullscreenFixEventHook
-                    -- All Ghostty windows share one process (single instance), so every
-                    -- new Ghostty window looks like a child of the focused one. Never let
-                    -- a Ghostty window swallow another.
+                    -- Never let a Ghostty window swallow another (e.g. `ghostty`
+                    -- started from a Ghostty shell).
                     <> swallowEventHook
                         (className =? "com.mitchellh.ghostty")
                         ((not <$> checkDock) <&&> (className /=? "com.mitchellh.ghostty"))
@@ -338,10 +337,11 @@ scratchpads =
 --- Emacs
 --------
 
--- Open windows in the long-running Ghostty instance (systemd user service)
--- instead of cold-starting a new process each time.
+-- A fresh Ghostty process per window (gtk-single-instance = false), so the
+-- shell inherits xmonad's environment (.zprofile), not the systemd user
+-- manager's.
 myTerminal :: String
-myTerminal = "ghostty +new-window "
+myTerminal = "ghostty "
 
 inTerminal = (myTerminal <>)
 
