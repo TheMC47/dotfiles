@@ -411,7 +411,7 @@ rofi :: X ()
 rofi = spawn "rofi -m -4 -modi run,drun -show drun"
 
 xmonadRecompile :: X ()
-xmonadRecompile = spawn "xmonad --recompile; xmonad --restart"
+xmonadRecompile = spawn "xmonad --recompile && xmonad --restart"
 
 toggleFullScreen :: X ()
 toggleFullScreen = do
