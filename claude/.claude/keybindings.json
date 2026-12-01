@@ -1,0 +1,19 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "$docs": "https://code.claude.com/docs/en/keybindings",
+  "bindings": [
+    {
+      "context": "Scroll",
+      "bindings": {
+        "meta+k": "scroll:lineUp",
+        "meta+j": "scroll:lineDown",
+        "meta+u": "scroll:halfPageUp",
+        "meta+d": "scroll:halfPageDown",
+        "meta+b": "scroll:fullPageUp",
+        "meta+f": "scroll:fullPageDown",
+        "meta+g": "scroll:top",
+        "meta+shift+g": "scroll:bottom"
+      }
+    }
+  ]
+}
