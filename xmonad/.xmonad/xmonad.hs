@@ -13,6 +13,7 @@ import Data.Bifunctor
 import Data.ByteString.Lazy.UTF8 (toString)
 import qualified Data.Map as M
 import GHC.Generics
+import System.Posix (sigUSR2)
 import XMonad
 import XMonad.Actions.CycleWS
 import XMonad.Actions.DynamicWorkspaceGroups
@@ -106,7 +107,7 @@ main =
             , focusedBorderColor = colorText
             , normalBorderColor = colorBase
             , terminal = myTerminal
-            , startupHook = spawn "pkill xembedsniproxy" >> addTopicGroups topics
+            , startupHook = addTopicGroups topics
             }
             `additionalKeysP` ( [ ("M-<Return>", terminalHere)
                                 ,
@@ -675,12 +676,13 @@ ewwWorkspacesPrimary =
         }
 
 barSpawner :: ScreenId -> X StatusBarConfig
-barSpawner 0 = pure $ statusBarProp (withLog "echo \"starting xmobar\"; xmobar top") topPP <> traySB -- <> ewwStatusBar [ewwWorkspacesPrimary]
+barSpawner 0 = pure $ statusBarProp' (SendSignal sigUSR2) (withLog "xmobar top") topPP <> traySB -- <> ewwStatusBar [ewwWorkspacesPrimary]
 barSpawner s@(S n) =
     pure $
-        statusBarPropTo
+        statusBarPropTo'
+            (SendSignal sigUSR2)
             ("_XMONAD_LOG__Secondary_" <> show n)
-            (withLog ("xmobar secondary " <> show n))
+            ("sleep 5; " <> withLog ("xmobar secondary " <> show n))
             (secondaryPP s)
 
 traySB :: StatusBarConfig
@@ -702,8 +704,14 @@ traySB =
         )
         mempty
 
+systemdCat :: String
+systemdCat = "systemd-cat --priority=info --stderr-priority=warning --level-prefix=false -- "
+
+-- | Run a single command with its output going to the journal. The shell
+-- execs into it, so the PID that 'StatusBar' tracks (and the process group it
+-- signals) is the command itself, not a @/bin/sh -c@ wrapper.
 withLog :: String -> String
-withLog = ("systemd-cat --priority=info --stderr-priority=warning --level-prefix=false -- " <>)
+withLog = (("exec " <> systemdCat) <>)
 
 ---------------------
 -- Prompt
