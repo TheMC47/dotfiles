@@ -145,3 +145,6 @@
 (after! (agent-shell-hq-toggle agent-shell-hq-peek evil)
   (evil-make-overriding-map agent-shell-hq-toggle-map 'normal)
   (evil-make-overriding-map agent-shell-hq-peek-map 'normal))
+
+;; Advent of Code helpers (open input/example/problem for the current day).
+(load! "lisp/aoc")
