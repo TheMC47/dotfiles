@@ -4,6 +4,12 @@ xrandr --auto
 xsetroot -cursor_name left_ptr
 nvidia-settings --assign CurrentMetaMode="nvidia-auto-select +0+0 { ForceFullCompositionPipeline = On }"
 autorandr --change
+
+# The rest is the xmonad desktop. Plasma (SDDM sets XDG_CURRENT_DESKTOP=KDE)
+# brings its own wallpaper, compositor, tray applets, notifications and polkit
+# agent, and these would fight with them.
+[ "$XDG_CURRENT_DESKTOP" = KDE ] && return 0
+
 feh --bg-fill Wallpapers/mountain.png
 picom --config /home/yecinem/picom.conf -b
 volumeicon &
