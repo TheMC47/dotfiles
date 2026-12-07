@@ -2,7 +2,6 @@
 
 module Main where
 
-import Rapid
 import System.Environment
 import Xmobar
 
@@ -13,7 +12,6 @@ baseConfig =
         , additionalFonts = [iconFont, workspaceIconFont]
         , overrideRedirect = False
         , lowerOnStart = True
-        , iconRoot = "/home/yecinem/xmobarrc/xpm"
         , bgColor = colorBase
         , fgColor = colorText
         , sepChar = "%"
@@ -145,16 +143,18 @@ batteryMediumIcon = textIcon "\xf242"
 batteryLowIcon = textIcon "\xf243"
 batteryChargingIcon = textIcon "\xf1e6 \xf240"
 
+-- | Point 'iconRoot' at the xpm icons in the stowed @~/xmobarrc@.
+withIcons :: Config -> IO Config
+withIcons c = do
+    home <- getEnv "HOME"
+    pure c{iconRoot = home <> "/xmobarrc/xpm"}
+
 main :: IO ()
 main = do
     xs <- getArgs
-    case xs of
-        ["secondary", n] -> xmobar $ secondary (read n)
-        _ -> xmobar topBar
-
-update = rapid 0 $ \r -> do
-    stop r "bar" $ xmobar topBar
-    restart r "bar" $ xmobar topBar
+    xmobar =<< withIcons (case xs of
+        ["secondary", n] -> secondary (read n)
+        _ -> topBar)
 
 -- Stolen from XMonad
 

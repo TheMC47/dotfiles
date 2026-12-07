@@ -13,9 +13,8 @@ common warnings
 executable xmobar
     import:           warnings
     main-is:          xmobarrc.hs
-    build-depends:    base ^>=4.18.3.0
+    build-depends:    base >=4.20 && <5
                     , process
-                    , xmobar == 0.50
-                    , rapid
+                    , xmobar ^>=0.51.1
     hs-source-dirs:   .
     default-language: Haskell2010
