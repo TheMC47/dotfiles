@@ -1,0 +1,5 @@
+# Debian's /etc/X11/Xsession reads ~/.xsessionrc but not ~/.xprofile
+# (SDDM on Arch reads .xprofile itself and ignores this file).
+# Xsession runs under `set -e`; `|| true` keeps a failing command in
+# .xprofile (e.g. autorandr with no matching profile) from aborting the login.
+[ -f "$HOME/.xprofile" ] && . "$HOME/.xprofile" || true
