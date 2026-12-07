@@ -128,14 +128,14 @@ myCommands =
     ]
 
 mainFont = "Fira Code 12"
-iconFont = "Font Awesome 7 Free 10"
-workspaceIconFont = "Font Awesome 7 Free 11"
+iconFont = "Symbols Nerd Font Mono 10"
+workspaceIconFont = "Symbols Nerd Font Mono 11"
 
 textIcon = xmobarFont 1
 workspaceIcon = xmobarFont 2
 
-memoryIcon = textIcon "\xf538" -- 
-cpuIcon = textIcon "\xf2db" -- 
+memoryIcon = textIcon "\xefc5" -- nf-fa-memory
+cpuIcon = textIcon "\xf2db" -- nf-fa-microchip
 clockIcon = textIcon "\xf017"
 calendarIcon = textIcon "\xf133"
 batteryFullIcon = textIcon "\xf240"
