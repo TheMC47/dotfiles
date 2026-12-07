@@ -9,7 +9,7 @@ setopt share_history hist_ignore_all_dups hist_reduce_blanks hist_ignore_space
 setopt autocd beep extendedglob nomatch notify
 # End of lines configured by zsh-newuser-install
 # The following lines were added by compinstall
-zstyle :compinstall filename '/home/yecinem/.zshrc'
+zstyle :compinstall filename "$HOME/.zshrc"
 
 autoload -Uz compinit
 compinit

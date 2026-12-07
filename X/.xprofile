@@ -11,7 +11,7 @@ autorandr --change
 [ "$XDG_CURRENT_DESKTOP" = KDE ] && return 0
 
 feh --bg-fill Wallpapers/mountain.png
-picom --config /home/yecinem/picom.conf -b
+picom --config "$HOME/picom.conf" -b
 volumeicon &
 redshift-gtk &
 nm-applet &
