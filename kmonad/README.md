@@ -27,8 +27,8 @@ every keyboard. Unplugging the keyboard stops its instance.
 5. Check: `systemctl list-units 'global-kmonad@*'` should show one unit per
    real keyboard.
 
-The service has the config path `/home/yecinem/...` hardcoded; change it in
-`system/etc/systemd/system/global-kmonad@.service` if the user differs.
+The unit file has an `@HOME@` placeholder for the config path; `install.sh`
+replaces it with the home directory of the user running it.
 
 ## Adding or excluding a device
 
