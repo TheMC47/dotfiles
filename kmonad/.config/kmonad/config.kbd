@@ -1,6 +1,6 @@
 (defcfg
   input  (device-file "$KBD_ENV") ;; placeholder: overridden by -i in global-kmonad@.service
-  output (uinput-sink "My KMonad output" "sleep 1 && setxkbmap -option compose:menu")
+  output (uinput-sink "My KMonad output") ;; compose:menu is set in X/.xprofile: kmonad runs as root, without a display
   cmp-seq cmps
   cmp-seq-delay 5 ;; 5ms delay between each compose-key sequence press
   fallthrough true

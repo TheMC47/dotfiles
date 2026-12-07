@@ -8,6 +8,8 @@ personal=false
 $personal && xrandr --setprovideroutputsource modesetting NVIDIA-0
 xrandr --auto
 xsetroot -cursor_name left_ptr
+# Menu is the compose key; kmonad's cmp-seq (kmonad/.config/kmonad/config.kbd) relies on it.
+setxkbmap -option compose:menu
 $personal && nvidia-settings --assign CurrentMetaMode="nvidia-auto-select +0+0 { ForceFullCompositionPipeline = On }"
 autorandr --change
 
