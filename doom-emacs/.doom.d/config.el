@@ -48,8 +48,14 @@
 (after! persp-mode
   (setq persp-emacsclient-init-frame-behaviour-override "main"))
 
+(defun +copilot-maybe-enable ()
+  "Enable `copilot-mode' only if the language server is installed.
+A missing server signals an error, which kills the daemon during init."
+  (when (ignore-errors (copilot-server-executable))
+    (copilot-mode 1)))
+
 (use-package! copilot
-  :hook (prog-mode . copilot-mode)
+  :hook (prog-mode . +copilot-maybe-enable)
   :bind (:map copilot-completion-map
               ("C-M-<return>" . 'copilot-accept-completion)
               ("C-ö" . 'copilot-accept-completion)))
