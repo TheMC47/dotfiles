@@ -148,3 +148,11 @@
 
 ;; Advent of Code helpers (open input/example/problem for the current day).
 (load! "lisp/aoc")
+
+;; Doom's cc module binds C-h/j/k/l to ccls navigation; I use clangd.
+(map! :after cc-mode
+      :map (c-mode-map c++-mode-map)
+      :n "C-h" nil
+      :n "C-j" nil
+      :n "C-k" nil
+      :n "C-l" nil)
