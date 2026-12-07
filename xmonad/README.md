@@ -29,8 +29,8 @@ ghcup install ghc recommended --set
 ghcup install hls recommended --set
 
 # sources the config builds against
-git clone git@github.com:TheMC47/xmonad.git ~/projects/xmonad
-git clone git@github.com:TheMC47/xmonad-contrib.git ~/projects/xmonad-contrib
+git clone -b dotfiles git@github.com:TheMC47/xmonad.git ~/projects/xmonad
+git clone -b dynamic-geometry git@github.com:TheMC47/xmonad-contrib.git ~/projects/xmonad-contrib
 
 cd ~/dotfiles
 stow zsh X xmonad
