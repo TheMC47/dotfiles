@@ -74,7 +74,11 @@ export BROWSER="/usr/bin/brave"
 
 # BAT
 export BAT_THEME="Sublime Snazzy"
-alias cat="bat"
+# Debian ships bat as batcat (its bat name was taken); Arch calls it bat.
+if (( ! $+commands[bat] && $+commands[batcat] )); then
+    alias bat=batcat
+fi
+(( $+commands[bat] || $+commands[batcat] )) && alias cat=bat
 
 # ex - archive extractor
 # usage: ex <file>
