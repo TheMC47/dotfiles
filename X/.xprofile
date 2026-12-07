@@ -1,8 +1,14 @@
 xhost +si:localuser:$USER
-xrandr --setprovideroutputsource modesetting NVIDIA-0
+
+# The personal laptop drives its outputs through the NVIDIA card (PRIME), and
+# picom relies on its ForceFullCompositionPipeline for vsync.
+personal=false
+[ "$(uname -n)" = ArchLaptop ] && personal=true
+
+$personal && xrandr --setprovideroutputsource modesetting NVIDIA-0
 xrandr --auto
 xsetroot -cursor_name left_ptr
-nvidia-settings --assign CurrentMetaMode="nvidia-auto-select +0+0 { ForceFullCompositionPipeline = On }"
+$personal && nvidia-settings --assign CurrentMetaMode="nvidia-auto-select +0+0 { ForceFullCompositionPipeline = On }"
 autorandr --change
 
 # The rest is the xmonad desktop. Plasma (SDDM sets XDG_CURRENT_DESKTOP=KDE)
