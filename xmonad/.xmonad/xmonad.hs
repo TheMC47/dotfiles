@@ -682,7 +682,7 @@ barSpawner s@(S n) =
         statusBarPropTo'
             (SendSignal sigUSR2)
             ("_XMONAD_LOG__Secondary_" <> show n)
-            ("sleep 5; " <> withLog ("xmobar secondary " <> show n))
+            (withLog ("xmobar secondary " <> show n))
             (secondaryPP s)
 
 traySB :: StatusBarConfig
