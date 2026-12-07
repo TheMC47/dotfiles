@@ -690,10 +690,16 @@ traySB =
             , "--expand true"
             , "--monitor primary"
             , "-l"
-            , "--tint 0x2E3440"
+            , -- --tint is only applied when transparent; alpha 0 makes it opaque.
+              "--transparent true"
+            , "--alpha 0"
+            , "--tint 0x" <> drop 1 colorBase
             , "--height 30"
-            , "--distancefrom top,right"
-            , "--distance 15,26"
+            , -- Match xmobar's TopHM 30 26 26 15 0: trayer takes a single
+              -- --distance/--distancefrom; the right offset is --margin.
+              "--distancefrom top"
+            , "--distance 15"
+            , "--margin 26"
             ]
         )
         mempty
