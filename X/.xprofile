@@ -18,11 +18,35 @@ autorandr --change
 # agent, and these would fight with them.
 [ "$XDG_CURRENT_DESKTOP" = KDE ] && return 0
 
+# Tell apps that follow the system light/dark preference (browsers, GTK4 and
+# libadwaita apps, via the settings portal) to use dark. Set on every login, as
+# a Plasma session can write it back from its own color scheme.
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+
 feh --bg-fill Wallpapers/mountain.png
 picom --config "$HOME/picom.conf" -b
-volumeicon &
-redshift-gtk &
-nm-applet &
+# Tray applets get the dark Breeze theme, so their icons are light on the dark
+# bar; every other GTK app keeps the desktop-wide light breeze. nm-applet reads
+# the icon theme only from GTK's settings, so the tray applets get their own
+# config dir: a gtk-3.0/settings.ini of their own, and links to everything
+# else in ~/.config so their other settings (volumeicon, dconf) stay where
+# they are.
+tray_config="${XDG_RUNTIME_DIR:-/tmp/$USER}/tray-config"
+mkdir -p "$tray_config/gtk-3.0"
+for f in "$HOME"/.config/* "$HOME"/.config/.[!.]*; do
+    [ -e "$f" ] && [ "${f##*/}" != gtk-3.0 ] && ln -sfn "$f" "$tray_config/"
+done
+printf '[Settings]\ngtk-theme-name=Breeze-Dark\ngtk-icon-theme-name=breeze-dark\n' \
+    >"$tray_config/gtk-3.0/settings.ini"
+tray() { XDG_CONFIG_HOME="$tray_config" "$@" & }
+
+tray volumeicon
+# The location is given here, not in a redshift.conf: Debian's AppArmor profile
+# for redshift will not read a config symlinked into the dotfiles, and its
+# default provider (geoclue2) never answers since Mozilla Location Service shut
+# down. Central Germany, rounded: enough for sunrise and sunset.
+tray redshift-gtk -l 51:10
+tray nm-applet
 dunst &
 udiskie &
 /usr/bin/lxqt-policykit-agent &
