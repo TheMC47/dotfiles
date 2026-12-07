@@ -24,7 +24,13 @@ autorandr --change
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 
 feh --bg-fill Wallpapers/mountain.png
-picom --config "$HOME/picom.conf" -b
+# Elsewhere (AMD, Intel) there is no ForceFullCompositionPipeline, so picom
+# must vsync itself or windows tear on scroll.
+if $personal; then
+    picom --config "$HOME/picom.conf" -b
+else
+    picom --config "$HOME/picom.conf" --vsync -b
+fi
 # Tray applets get the dark Breeze theme, so their icons are light on the dark
 # bar; every other GTK app keeps the desktop-wide light breeze. nm-applet reads
 # the icon theme only from GTK's settings, so the tray applets get their own
