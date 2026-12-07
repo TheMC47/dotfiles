@@ -7,7 +7,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 sudo install -Dm644 "$here/etc/udev/rules.d/70-kmonad.rules" /etc/udev/rules.d/70-kmonad.rules
 # The unit runs as root, so it can't use $HOME: fill in the installing user's.
-sed "s|@HOME@|$HOME|g" "$here/etc/systemd/system/global-kmonad@.service" |
+# kmonad may live in /usr/bin (distro package) or /usr/local/bin (upstream
+# release), so fill in wherever it is on PATH.
+kmonad=$(command -v kmonad) || { echo "kmonad not found on PATH" >&2; exit 1; }
+[ -f "$HOME/.config/kmonad/config.kbd" ] ||
+    echo "warning: $HOME/.config/kmonad/config.kbd missing; run 'stow kmonad' first" >&2
+sed -e "s|@HOME@|$HOME|g" -e "s|@KMONAD@|$kmonad|g" "$here/etc/systemd/system/global-kmonad@.service" |
     sudo install -Dm644 /dev/stdin /etc/systemd/system/global-kmonad@.service
 
 sudo systemctl daemon-reload

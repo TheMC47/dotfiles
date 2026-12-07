@@ -4,5 +4,5 @@ DefaultDependencies=no
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/kmonad -i 'device-file "%I"' @HOME@/.config/kmonad/config.kbd
+ExecStart=@KMONAD@ -i 'device-file "/%I"' @HOME@/.config/kmonad/config.kbd
 Nice=-20

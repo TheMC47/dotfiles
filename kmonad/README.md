@@ -11,7 +11,7 @@ There is no user-session launcher. When a keyboard shows up, the udev rule
 and systemd starts one root kmonad per keyboard:
 
 ```
-/usr/bin/kmonad -i 'device-file "/dev/input/eventN"' ~/.config/kmonad/config.kbd
+kmonad -i 'device-file "/dev/input/eventN"' ~/.config/kmonad/config.kbd
 ```
 
 The `-i` flag overrides the `input` line in `config.kbd`, so one config serves
@@ -27,8 +27,9 @@ every keyboard. Unplugging the keyboard stops its instance.
 5. Check: `systemctl list-units 'global-kmonad@*'` should show one unit per
    real keyboard.
 
-The unit file has an `@HOME@` placeholder for the config path; `install.sh`
-replaces it with the home directory of the user running it.
+The unit file has an `@HOME@` placeholder for the config path and a
+`@KMONAD@` placeholder for the binary; `install.sh` replaces them with the
+home directory of the user running it and `command -v kmonad`.
 
 ## Adding or excluding a device
 
