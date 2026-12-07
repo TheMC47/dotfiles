@@ -118,7 +118,6 @@ main =
                                 , ("M-b", toggleCollapse)
                                 , ("M-f", toggleFullScreen)
                                 , ("M-c", kill)
-                                , ("M-S-x", logout)
                                 , ("M-C-q", xmonadRecompile)
                                 , -- Prompts
                                   ("M-x", xmonadPrompt myXPConfig)
@@ -403,11 +402,6 @@ quote s = "\"" <> s <> "\""
 ---------
 --- Actions
 ---------
-logout :: X ()
-logout =
-    spawn
-        "dbus-send --print-reply --dest=org.kde.ksmserver /KSMServer org.kde.KSMServerInterface.logout int32:1 int32:0 int32:1"
-
 rofi :: X ()
 rofi = spawn "rofi -m -4 -modi run,drun -show drun"
 
