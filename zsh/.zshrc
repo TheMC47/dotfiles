@@ -111,6 +111,12 @@ export PATH=$PATH:$HOME/.config/emacs/bin
 export PATH="$HOME/.local/bin:$PATH"
 
 eval "$(direnv hook zsh)"
+
+# Flag SSH sessions so starship shows its host tag (see starship.toml). Boxes
+# reached without SSH_* vars (e.g. EC2 over AWS SSM) export REMOTE_HOST from
+# their own ~/.zshrc.local instead.
+[[ -n "$SSH_CONNECTION$SSH_CLIENT$SSH_TTY" ]] && export REMOTE_HOST=1
+
 eval "$(starship init zsh)"
 if [[ "$CLAUDECODE" != "1" ]]; then
     eval "$(zoxide init --cmd cd zsh)"

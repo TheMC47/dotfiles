@@ -8,10 +8,13 @@ success_symbol = "[➜](bold green)"     # The "success_symbol" segment is being
 [dotnet]
 disabled = true
 
-# Over SSH only, show a bold-red host tag so this shared config never hides
-# which machine the shell is on. Local machines show nothing (ssh_only).
+# Show a bold-red host tag on remote machines so this shared config never
+# hides which box the shell is on; local machines leave REMOTE_HOST unset and
+# show nothing. ~/.zshrc sets REMOTE_HOST for SSH sessions; sessions with no
+# SSH_* vars (e.g. an EC2 box over AWS SSM) export it from ~/.zshrc.local.
+# (ssh_only must be false here: in starship 1.22 it suppresses detect_env_vars.)
 [hostname]
-ssh_only = true
-ssh_symbol = " "
-format = "[$ssh_symbol$hostname]($style) "
+ssh_only = false
+detect_env_vars = ["REMOTE_HOST"]
+format = "[ $hostname]($style) "
 style = "bold red"
