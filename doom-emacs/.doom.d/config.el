@@ -162,3 +162,8 @@ A missing server signals an error, which kills the daemon during init."
       :n "C-j" nil
       :n "C-k" nil
       :n "C-l" nil)
+
+;; Use the system clangd (apt `clangd`, v19). Without this, lsp-mode prefers its
+;; own auto-downloaded clangd 15 in .local/etc/lsp/clangd, which rejects
+;; -std=gnu++26 and fails to parse GCC 14's libstdc++ (no std::println etc.).
+(setq lsp-clients-clangd-executable "/usr/bin/clangd")
