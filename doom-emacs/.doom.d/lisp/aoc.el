@@ -7,7 +7,7 @@
 
 ;;; Code:
 
-(defvar aoc-root (expand-file-name "~/advent-of-code/2026/c++/")
+(defvar aoc-root (expand-file-name "~/projects/advent-of-code/2026/c++/")
   "Root of the AoC C++ project, where the ./aoc script lives.")
 
 (defvar aoc-year 2026
