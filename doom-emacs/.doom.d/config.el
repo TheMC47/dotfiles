@@ -187,6 +187,10 @@ A missing server signals an error, which kills the daemon during init."
 ;; hatch to format the entire buffer on purpose.
 ;; NB: computes ranges with local `diff'/`call-process' -- fine for local
 ;; buffers; TRAMP would need process-file adaptation (not wired yet).
+;; Like `git clang-format', the restriction is via clang-format's `--lines'.
+;; When HEAD is already style-clean (the normal case) nothing else moves;
+;; editing the FIRST line of a block in a file that is not clean can still
+;; reflow that block -- the same tradeoff git clang-format makes.
 
 (defvar my/clang-format-command "clang-format-23"
   "clang-format binary used by the changed-lines formatter and escape hatch.")
