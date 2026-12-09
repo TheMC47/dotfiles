@@ -1,6 +1,11 @@
 # Don't print a new line at the start of the prompt
 add_newline = false
 
+# Give git modules more headroom before Starship kills them (default 500ms).
+# Huge repos like ClickHouse need this so git_status still renders instead of
+# being skipped. Trade-off: the prompt can block up to this long on a slow repo.
+command_timeout = 1000
+
 # Replace the "❯" symbol in the prompt with "➜"
 [character]                            # The name of the module we are configuring is "character"
 success_symbol = "[➜](bold green)"     # The "success_symbol" segment is being set to "➜" with the color "bold green"
@@ -18,3 +23,9 @@ ssh_only = false
 detect_env_vars = ["REMOTE_HOST"]
 format = "[ $hostname]($style) "
 style = "bold red"
+
+# In very large repos (e.g. ClickHouse, ~300 submodules) recursing into every
+# submodule makes git_status take seconds. Skip submodules so the status still
+# shows (dirty/ahead/etc. for the superproject) without the per-submodule cost.
+[git_status]
+ignore_submodules = true
