@@ -172,15 +172,13 @@ A missing server signals an error, which kills the daemon during init."
 (setq lsp-clients-clangd-executable "/usr/bin/clangd-23")
 
 ;; Let a project's own .dir-locals.el switch projectile to the faster 'alien
-;; indexer (and skip submodules) without prompting. Kept global default as
-;; 'hybrid; this only trusts these two vars when a project opts in, worthwhile
-;; in very large git repos where .gitignore already does the filtering that
-;; 'hybrid would otherwise do in Elisp.
-;; Set unconditionally (not in `after! projectile'): these just set a global
+;; indexer without prompting. Kept global default as 'hybrid; this only trusts
+;; the variable when a project opts in, worthwhile in very large git repos where
+;; .gitignore already does the filtering that 'hybrid would otherwise do in Elisp.
+;; Set unconditionally (not in `after! projectile'): this just sets a global
 ;; symbol property and must be in place before `hack-local-variables' runs on
 ;; the first file visited in a project, which can happen before projectile loads.
 (put 'projectile-indexing-method 'safe-local-variable #'symbolp)
-(put 'projectile-git-submodule-command 'safe-local-variable #'stringp)
 
 ;; --- Format only the lines changed vs git HEAD (clang-format) ---------------
 ;; A custom apheleia formatter, opted into per-project via .dir-locals.el
