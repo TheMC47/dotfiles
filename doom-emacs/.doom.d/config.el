@@ -163,10 +163,13 @@ A missing server signals an error, which kills the daemon during init."
       :n "C-k" nil
       :n "C-l" nil)
 
-;; Use the system clangd (apt `clangd`, v19). Without this, lsp-mode prefers its
-;; own auto-downloaded clangd 15 in .local/etc/lsp/clangd, which rejects
-;; -std=gnu++26 and fails to parse GCC 14's libstdc++ (no std::println etc.).
-(setq lsp-clients-clangd-executable "/usr/bin/clangd")
+;; Pin clangd to v23. clangd embeds its own clang frontend, which must match the
+;; toolchain the project was configured with -- ClickHouse builds with clang-23
+;; and -std=c++23, and an older clangd crashes building the AST while indexing
+;; the c++23 libc++ headers. Plain `clangd' is v19 here / v21 on the box, and
+;; without this lsp-mode would otherwise fall back to its own auto-downloaded
+;; clangd. /usr/bin/clangd-23 exists on both machines.
+(setq lsp-clients-clangd-executable "/usr/bin/clangd-23")
 
 ;; Let a project's own .dir-locals.el switch projectile to the faster 'alien
 ;; indexer (and skip submodules) without prompting. Kept global default as
