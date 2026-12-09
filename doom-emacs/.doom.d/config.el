@@ -173,9 +173,11 @@ A missing server signals an error, which kills the daemon during init."
 ;; 'hybrid; this only trusts these two vars when a project opts in, worthwhile
 ;; in very large git repos where .gitignore already does the filtering that
 ;; 'hybrid would otherwise do in Elisp.
-(after! projectile
-  (put 'projectile-indexing-method 'safe-local-variable #'symbolp)
-  (put 'projectile-git-submodule-command 'safe-local-variable #'stringp))
+;; Set unconditionally (not in `after! projectile'): these just set a global
+;; symbol property and must be in place before `hack-local-variables' runs on
+;; the first file visited in a project, which can happen before projectile loads.
+(put 'projectile-indexing-method 'safe-local-variable #'symbolp)
+(put 'projectile-git-submodule-command 'safe-local-variable #'stringp)
 
 ;; --- Format only the lines changed vs git HEAD (clang-format) ---------------
 ;; A custom apheleia formatter, opted into per-project via .dir-locals.el
@@ -225,20 +227,33 @@ A missing server signals an error, which kills the daemon during init."
       (ignore-errors (delete-file new-file)))))
 
 (defun my/clang-format--run (scratch file line-args callback)
-  "Run clang-format over SCRATCH, restricted to LINE-ARGS, assuming FILE.
-Replace SCRATCH's contents with the result; call CALLBACK (nil on success,
-a (error . MSG) cons on failure)."
+  "Run clang-format on SCRATCH's contents, restricted to LINE-ARGS, assuming
+FILE. Replace SCRATCH with the result and call CALLBACK (nil on success, a
+\(error . MSG) cons on failure). stderr is kept out of the output, and SCRATCH
+is only replaced on a clean (exit 0) run."
   (condition-case err
-      (with-current-buffer scratch
-        (let ((status (apply #'call-process-region
-                             (point-min) (point-max)
-                             my/clang-format-command t t nil
-                             (concat "--assume-filename=" (or file "x.cpp"))
-                             line-args)))
-          (if (eq status 0)
-              (funcall callback)
-            (funcall callback (cons 'error (format "%s exited with %s"
-                                                   my/clang-format-command status))))))
+      (let ((input (with-current-buffer scratch (buffer-string)))
+            (errfile (make-temp-file "cf-err-"))
+            status output)
+        (unwind-protect
+            (progn
+              (with-temp-buffer
+                (setq status (apply #'call-process-region input nil
+                                    my/clang-format-command nil (list t errfile) nil
+                                    (concat "--assume-filename=" (or file "x.cpp"))
+                                    line-args))
+                (setq output (buffer-string)))
+              (if (eq status 0)
+                  (progn
+                    (with-current-buffer scratch (erase-buffer) (insert output))
+                    (funcall callback))
+                (funcall callback
+                         (cons 'error
+                               (format "%s exited %s: %s" my/clang-format-command status
+                                       (with-temp-buffer
+                                         (ignore-errors (insert-file-contents errfile))
+                                         (string-trim (buffer-string))))))))
+          (ignore-errors (delete-file errfile))))
     (error (funcall callback (cons 'error (error-message-string err))))))
 
 (cl-defun my/apheleia-clang-format-changed (&key buffer scratch callback &allow-other-keys)
@@ -264,13 +279,21 @@ untracked/new -> format the whole buffer."
     (user-error "Not a C/C++ buffer"))
   (let ((line (line-number-at-pos))
         (col (current-column))
-        (file (or buffer-file-name "x.cpp")))
-    (let ((status (call-process-region (point-min) (point-max)
-                                       my/clang-format-command t t nil
-                                       (concat "--assume-filename=" file))))
-      (if (eq status 0)
-          (progn (goto-char (point-min)) (forward-line (1- line)) (move-to-column col))
-        (user-error "%s failed (exit %s)" my/clang-format-command status)))))
+        (file (or buffer-file-name "x.cpp"))
+        (input (buffer-string))
+        (errfile (make-temp-file "cf-err-")))
+    (unwind-protect
+        (let (status output)
+          (with-temp-buffer
+            (setq status (call-process-region input nil my/clang-format-command
+                                              nil (list t errfile) nil
+                                              (concat "--assume-filename=" file)))
+            (setq output (buffer-string)))
+          (if (eq status 0)
+              (progn (erase-buffer) (insert output)
+                     (goto-char (point-min)) (forward-line (1- line)) (move-to-column col))
+            (user-error "%s failed (exit %s)" my/clang-format-command status)))
+      (ignore-errors (delete-file errfile)))))
 
 (after! apheleia
   (setf (alist-get 'clang-format-changed apheleia-formatters)
