@@ -167,3 +167,12 @@ A missing server signals an error, which kills the daemon during init."
 ;; own auto-downloaded clangd 15 in .local/etc/lsp/clangd, which rejects
 ;; -std=gnu++26 and fails to parse GCC 14's libstdc++ (no std::println etc.).
 (setq lsp-clients-clangd-executable "/usr/bin/clangd")
+
+;; Let a project's own .dir-locals.el switch projectile to the faster 'alien
+;; indexer (and skip submodules) without prompting. Kept global default as
+;; 'hybrid; this only trusts these two vars when a project opts in, worthwhile
+;; in very large git repos where .gitignore already does the filtering that
+;; 'hybrid would otherwise do in Elisp.
+(after! projectile
+  (put 'projectile-indexing-method 'safe-local-variable #'symbolp)
+  (put 'projectile-git-submodule-command 'safe-local-variable #'stringp))
