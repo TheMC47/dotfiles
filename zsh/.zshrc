@@ -127,3 +127,6 @@ fuck() {
 
 # Drop duplicate PATH entries (the arrays `path` and `PATH` are linked).
 typeset -U path PATH
+
+# Source machine-local overrides (untracked) if present
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
