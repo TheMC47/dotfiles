@@ -1,0 +1,49 @@
+#!/bin/sh
+# Lock the screen with i3lock-color: a blurred, dimmed copy of the wallpaper
+# on every monitor (never the windows), and a Catppuccin Frappé ring with the
+# clock inside (colors from xmonad.hs).
+# Run by xss-lock (see ~/.xprofile); lock by hand with `loginctl
+# lock-session` (M-S-s), so xss-lock knows the screen is locked.
+# --nofork keeps i3lock in the foreground until unlocked, which xss-lock needs
+# to hold off suspend until the lock is up.
+
+base=303446
+surface1=51576d
+text=c6d0f5
+mauve=ca9ee6
+blue=8caaee
+red=e78284
+peach=ef9f76
+clear=00000000
+
+# The blurred wallpaper is made once with ImageMagick and cached; it is made
+# again whenever the wallpaper is newer than the cached copy.
+wallpaper="$HOME/Wallpapers/mountain.png"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/lockscreen"
+background="$cache/$(basename "$wallpaper" .png)-blurred.png"
+if [ ! -e "$background" ] || [ "$wallpaper" -nt "$background" ]; then
+    mkdir -p "$cache"
+    magick "$wallpaper" -blur 0x16 -fill "#$base" -colorize 30% "$background"
+fi
+
+exec i3lock --nofork \
+    --image="$background" --fill --color="$base" \
+    --ignore-empty-password --show-failed-attempts \
+    --pass-media-keys --pass-screen-keys --pass-volume-keys \
+    \
+    --indicator --clock --radius=120 --ring-width=8 \
+    --inside-color="${base}cc" --ring-color="${surface1}ff" \
+    --insidever-color="${base}cc" --ringver-color="${blue}ff" \
+    --insidewrong-color="${base}cc" --ringwrong-color="${red}ff" \
+    --line-color="$clear" --separator-color="$clear" \
+    --keyhl-color="${mauve}ff" --bshl-color="${peach}ff" \
+    \
+    --time-str="%H:%M" --date-str="%a %d %b" \
+    --time-font="Fira Code" --date-font="Fira Code" \
+    --verif-font="Fira Code" --wrong-font="Fira Code" \
+    --time-size=44 --date-size=16 \
+    --time-color="${text}ff" --date-color="${text}ff" \
+    --verif-text="…" --wrong-text="wrong" --noinput-text="" \
+    --verif-color="${blue}ff" --wrong-color="${red}ff" \
+    --modif-color="${text}ff" --layout-color="${text}ff" \
+    "$@"

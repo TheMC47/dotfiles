@@ -55,4 +55,11 @@ tray redshift-gtk -l 51:10
 tray nm-applet
 dunst &
 udiskie &
+# Lock after 10 minutes idle (the X screensaver timer, which also blanks the
+# screen), before suspend or lid close, and on `loginctl lock-session` (M-S-s
+# and the power menu).
+# --transfer-sleep-lock holds off suspend until the lock is up.
+# lockscreen and its install are in lock/.
+xset s 600
+xss-lock --transfer-sleep-lock -- lockscreen &
 /usr/bin/lxqt-policykit-agent &

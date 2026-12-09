@@ -33,7 +33,8 @@ git clone -b dotfiles git@github.com:TheMC47/xmonad.git ~/projects/xmonad
 git clone -b dynamic-geometry git@github.com:TheMC47/xmonad-contrib.git ~/projects/xmonad-contrib
 
 cd ~/dotfiles
-stow zsh X xmonad
+stow zsh X xmonad lock
+lock/install-i3lock-color.sh  # sudo; the screen locker (see lock/README.md)
 xmonad/bootstrap.sh        # builds all of xmonad-contrib: a few minutes
 xmonad/system/install.sh   # sudo; then pick "XMonad" at the login screen
 ```

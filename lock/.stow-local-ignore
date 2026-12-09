@@ -1,0 +1,3 @@
+# Not for $HOME: run by hand, once per machine.
+^/install-i3lock-color\.sh$
+^/README.*

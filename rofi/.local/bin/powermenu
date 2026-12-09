@@ -1,0 +1,30 @@
+#!/bin/sh
+# Power menu: lock, suspend, log out, reboot, shut down. Bound to M-S-<Escape>
+# in xmonad. Log out, reboot and shut down ask first.
+#
+# Log out ends the whole login session through logind, not just xmonad: that
+# stops every process of the session (a lone kwalletd6 kept old sessions
+# "closing" after xmonad exited) and SDDM's login screen comes back.
+
+lock="󰌾  Lock"
+suspend="󰤄  Suspend"
+logout="󰍃  Log out"
+reboot="󰜉  Reboot"
+poweroff="󰐥  Shut down"
+
+menu() {
+    rofi -dmenu -i -no-custom -p "$1" \
+        -theme-str 'window { width: 20em; } listview { lines: 5; }'
+}
+confirm() { [ "$(printf 'No\nYes\n' | menu "$1?")" = Yes ]; }
+
+choice=$(printf '%s\n' "$lock" "$suspend" "$logout" "$reboot" "$poweroff" |
+    menu Power) || exit 0
+
+case $choice in
+"$lock") loginctl lock-session ;; # xss-lock runs lockscreen
+"$suspend") systemctl suspend ;; # xss-lock locks before the machine sleeps
+"$logout") confirm "Log out" && loginctl terminate-session "$XDG_SESSION_ID" ;;
+"$reboot") confirm Reboot && systemctl reboot ;;
+"$poweroff") confirm "Shut down" && systemctl poweroff ;;
+esac
