@@ -176,3 +176,104 @@ A missing server signals an error, which kills the daemon during init."
 (after! projectile
   (put 'projectile-indexing-method 'safe-local-variable #'symbolp)
   (put 'projectile-git-submodule-command 'safe-local-variable #'stringp))
+
+;; --- Format only the lines changed vs git HEAD (clang-format) ---------------
+;; A custom apheleia formatter, opted into per-project via .dir-locals.el
+;; (`apheleia-formatter' -> `clang-format-changed'); the global default is
+;; untouched. On save it reformats ONLY the lines that differ from HEAD, so a
+;; huge shared C++ file never gets a whole-file reflow. `SPC c F' is the escape
+;; hatch to format the entire buffer on purpose.
+;; NB: computes ranges with local `diff'/`call-process' -- fine for local
+;; buffers; TRAMP would need process-file adaptation (not wired yet).
+
+(defvar my/clang-format-command "clang-format-23"
+  "clang-format binary used by the changed-lines formatter and escape hatch.")
+
+(defun my/clang-format--head-contents (file)
+  "Return FILE's contents at git HEAD as a string, or nil if untracked/new."
+  (when file
+    (let ((default-directory (file-name-directory file)))
+      (with-temp-buffer
+        (when (eq 0 (process-file "git" nil t nil "show"
+                                  (concat "HEAD:./" (file-name-nondirectory file))))
+          (buffer-string))))))
+
+(defun my/clang-format--changed-lines (old new)
+  "List of (START . END) line ranges changed on the NEW side, via `diff -U0'."
+  (let ((old-file (make-temp-file "cf-old-"))
+        (new-file (make-temp-file "cf-new-")))
+    (unwind-protect
+        (progn
+          (let ((coding-system-for-write 'utf-8-unix))
+            (with-temp-file old-file (insert old))
+            (with-temp-file new-file (insert new)))
+          (with-temp-buffer
+            (call-process "diff" nil t nil "-U0" old-file new-file)
+            (goto-char (point-min))
+            (let (ranges)
+              (while (re-search-forward
+                      "^@@ -[0-9]+\\(?:,[0-9]+\\)? \\+\\([0-9]+\\)\\(?:,\\([0-9]+\\)\\)? @@"
+                      nil t)
+                (let ((start (string-to-number (match-string 1)))
+                      (count (if (match-string 2)
+                                 (string-to-number (match-string 2))
+                               1)))
+                  (when (> count 0)
+                    (push (cons start (+ start count -1)) ranges))))
+              (nreverse ranges))))
+      (ignore-errors (delete-file old-file))
+      (ignore-errors (delete-file new-file)))))
+
+(defun my/clang-format--run (scratch file line-args callback)
+  "Run clang-format over SCRATCH, restricted to LINE-ARGS, assuming FILE.
+Replace SCRATCH's contents with the result; call CALLBACK (nil on success,
+a (error . MSG) cons on failure)."
+  (condition-case err
+      (with-current-buffer scratch
+        (let ((status (apply #'call-process-region
+                             (point-min) (point-max)
+                             my/clang-format-command t t nil
+                             (concat "--assume-filename=" (or file "x.cpp"))
+                             line-args)))
+          (if (eq status 0)
+              (funcall callback)
+            (funcall callback (cons 'error (format "%s exited with %s"
+                                                   my/clang-format-command status))))))
+    (error (funcall callback (cons 'error (error-message-string err))))))
+
+(cl-defun my/apheleia-clang-format-changed (&key buffer scratch callback &allow-other-keys)
+  "Apheleia formatter: clang-format only the lines changed vs HEAD.
+Tracked + changed -> format just those lines; tracked + unchanged -> no-op;
+untracked/new -> format the whole buffer."
+  (let* ((file (buffer-local-value 'buffer-file-name buffer))
+         (new (with-current-buffer scratch (buffer-string)))
+         (head (my/clang-format--head-contents file))
+         (ranges (and head (my/clang-format--changed-lines head new)))
+         (line-args (apply #'append
+                           (mapcar (lambda (r)
+                                     (list "--lines" (format "%d:%d" (car r) (cdr r))))
+                                   ranges))))
+    (if (and head (null ranges))
+        (funcall callback)
+      (my/clang-format--run scratch file line-args callback))))
+
+(defun my/clang-format-whole-buffer ()
+  "Escape hatch: reformat the ENTIRE buffer with clang-format."
+  (interactive)
+  (unless (derived-mode-p 'c-mode 'c++-mode 'c-ts-mode 'c++-ts-mode)
+    (user-error "Not a C/C++ buffer"))
+  (let ((line (line-number-at-pos))
+        (col (current-column))
+        (file (or buffer-file-name "x.cpp")))
+    (let ((status (call-process-region (point-min) (point-max)
+                                       my/clang-format-command t t nil
+                                       (concat "--assume-filename=" file))))
+      (if (eq status 0)
+          (progn (goto-char (point-min)) (forward-line (1- line)) (move-to-column col))
+        (user-error "%s failed (exit %s)" my/clang-format-command status)))))
+
+(after! apheleia
+  (setf (alist-get 'clang-format-changed apheleia-formatters)
+        #'my/apheleia-clang-format-changed))
+
+(map! :leader :desc "clang-format whole buffer" "c F" #'my/clang-format-whole-buffer)
