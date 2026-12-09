@@ -7,3 +7,11 @@ success_symbol = "[➜](bold green)"     # The "success_symbol" segment is being
 
 [dotnet]
 disabled = true
+
+# Over SSH only, show a bold-red host tag so this shared config never hides
+# which machine the shell is on. Local machines show nothing (ssh_only).
+[hostname]
+ssh_only = true
+ssh_symbol = " "
+format = "[$ssh_symbol$hostname]($style) "
+style = "bold red"
