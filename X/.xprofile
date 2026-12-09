@@ -39,9 +39,11 @@ fi
 # they are.
 tray_config="${XDG_RUNTIME_DIR:-/tmp/$USER}/tray-config"
 mkdir -p "$tray_config/gtk-3.0"
-for f in "$HOME"/.config/* "$HOME"/.config/.[!.]*; do
-    [ -e "$f" ] && [ "${f##*/}" != gtk-3.0 ] && ln -sfn "$f" "$tray_config/"
-done
+# find, not a glob: SDDM's Xsession sources this file from zsh (the login
+# shell), where a glob that matches nothing (no dotfiles in ~/.config) is an
+# error that stops the rest of the file.
+find "$HOME/.config" -mindepth 1 -maxdepth 1 ! -name gtk-3.0 \
+    -exec ln -sfn {} "$tray_config/" \;
 printf '[Settings]\ngtk-theme-name=Breeze-Dark\ngtk-icon-theme-name=breeze-dark\n' \
     >"$tray_config/gtk-3.0/settings.ini"
 tray() { XDG_CONFIG_HOME="$tray_config" "$@" & }
