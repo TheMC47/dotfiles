@@ -55,6 +55,7 @@ tray volumeicon
 # down. Central Germany, rounded: enough for sunrise and sunset.
 tray redshift-gtk -l 51:10
 tray nm-applet
+tray blueman-applet
 dunst &
 udiskie &
 # Lock after 10 minutes idle (the X screensaver timer, which also blanks the
@@ -65,3 +66,5 @@ udiskie &
 xset s 600
 xss-lock --transfer-sleep-lock -- lockscreen &
 /usr/bin/lxqt-policykit-agent &
+
+setxkbmap -option compose:ralt
